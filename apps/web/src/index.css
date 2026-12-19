@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif; }
+  body { background-color: #ffffff; color: #171717; }
+}
+
+@layer components {
+  .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60; }
+  .btn-secondary { @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-surface-secondary disabled:cursor-not-allowed disabled:opacity-60; }
+  .btn-soft { @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-light px-4 py-2.5 text-sm font-medium text-brand transition-colors hover:bg-[#cde7da]; }
+  .card { @apply rounded-xl border border-line bg-white; }
+  .input-field { @apply w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-neutral-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15; }
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium; }
+}

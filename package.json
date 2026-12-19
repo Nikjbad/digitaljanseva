@@ -1,0 +1,25 @@
+{
+  "name": "jansathi",
+  "private": true,
+  "version": "2.0.0",
+  "description": "JanSathi - India's Unified Digital Citizen Service Platform (Pure JS, MongoDB, ImageKit, Free-Tier APIs)",
+  "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c green,cyan \"npm run dev --workspace=@jansathi/api\" \"npm run dev --workspace=@jansathi/web\"",
+    "dev:api": "npm run dev --workspace=@jansathi/api",
+    "dev:web": "npm run dev --workspace=@jansathi/web",
+    "build": "npm run build --workspace=@jansathi/web",
+    "start": "npm run start --workspace=@jansathi/api",
+    "seed": "npm run seed --workspace=@jansathi/api",
+    "test": "npm run test --workspace=@jansathi/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

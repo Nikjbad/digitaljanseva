@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Environment variables & secrets (NEVER push these to GitHub!)
+.env
+.env.*
+*.env
+!.env.example
+apps/*/.env
+apps/*/.env.*
+!apps/*/.env.example
+*.pem
+*.key
+*.cert
+secrets/
+
+# Local private document storage & uploads
+storage/
+apps/api/storage/
+uploads/
+apps/api/uploads/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Local AI / editor / OS metadata
+.claude/
+CLAUDE.md
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Testing
+coverage/
+test-results/
+playwright-report/
