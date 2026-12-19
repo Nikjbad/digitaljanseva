@@ -1,6 +1,7 @@
 services:
+  # 1. Backend REST API (Free Node Web Service)
   - type: web
-    name: jansathi-api
+    name: digitaljanseva-api
     runtime: node
     plan: free
     rootDir: apps/api
@@ -14,36 +15,16 @@ services:
         value: 4000
       - key: COOKIE_SECURE
         value: "true"
+      - key: API_URL
+        value: https://digitaljanseva-api.onrender.com
+      - key: APP_URL
+        value: https://digitaljanseva-web.onrender.com
+      - key: CORS_ORIGINS
+        value: https://digitaljanseva-web.onrender.com
       - key: STORAGE_DRIVER
         value: imagekit
-      - key: MONGODB_URI
-        sync: false
-      - key: JWT_ACCESS_SECRET
-        sync: false
-      - key: JWT_REFRESH_SECRET
-        sync: false
-      - key: DOCUMENT_ENCRYPTION_KEY
-        sync: false
-      - key: CORS_ORIGINS
-        sync: false
-      - key: IMAGEKIT_PUBLIC_KEY
-        sync: false
-      - key: IMAGEKIT_PRIVATE_KEY
-        sync: false
-      - key: IMAGEKIT_URL_ENDPOINT
-        sync: false
-      - key: AI_PROVIDER
-        value: gemini
-      - key: AI_BASE_URL
-        value: https://generativelanguage.googleapis.com/v1beta/openai
-      - key: AI_MODEL
-        value: gemini-3.8-flash
-      - key: AI_API_KEY
-        sync: false
       - key: EMAIL_DRIVER
         value: brevo
-      - key: BREVO_API_KEY
-        sync: false
       - key: EMAIL_FROM
         value: "DigitalJanSeva Support <ng318833@gmail.com>"
       - key: ADMIN_NOTIFY_EMAIL
@@ -52,13 +33,43 @@ services:
         value: "7505640600"
       - key: SUPPORT_EMAIL
         value: ng318833@gmail.com
-      - key: WHATSAPP_ACCESS_TOKEN
+      - key: AI_PROVIDER
+        value: gemini
+      - key: AI_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      - key: AI_MODEL
+        value: gemini-3.8-flash
+      # Paste these SECRET values manually in Render Dashboard (NEVER commit to GitHub!)
+      - key: MONGODB_URI
         sync: false
-      - key: WHATSAPP_PHONE_NUMBER_ID
+      - key: JWT_ACCESS_SECRET
         sync: false
-      - key: TELEGRAM_BOT_TOKEN
+      - key: JWT_REFRESH_SECRET
         sync: false
-      - key: TELEGRAM_ADMIN_CHAT_ID
+      - key: DOCUMENT_ENCRYPTION_KEY
         sync: false
-      - key: SMS_API_KEY
+      - key: IMAGEKIT_PUBLIC_KEY
         sync: false
+      - key: IMAGEKIT_PRIVATE_KEY
+        sync: false
+      - key: IMAGEKIT_URL_ENDPOINT
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+
+  # 2. Frontend Website (FREE Forever Static Site + Global CDN + HTTPS)
+  - type: web
+    name: digitaljanseva-web
+    runtime: static
+    rootDir: apps/web
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://digitaljanseva-api.onrender.com/api/v1

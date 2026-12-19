@@ -16,12 +16,17 @@ export const env = {
   port: Number(process.env.PORT || 4000),
   apiPrefix: process.env.API_PREFIX || '/api/v1',
   appName: process.env.APP_NAME || 'DigitalJanSeva',
-  appUrl: process.env.APP_URL || 'http://localhost:5173',
-  apiUrl: process.env.API_URL || 'http://localhost:4000',
-  corsOrigins: (process.env.CORS_ORIGINS || 'http://localhost:5173,http://127.0.0.1:5173')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean),
+  appUrl: (process.env.APP_URL || (nodeEnv === 'production' ? 'https://digitaljanseva-web.onrender.com' : 'http://localhost:5173')).replace(/\/+$/, ''),
+  apiUrl: (process.env.API_URL || (nodeEnv === 'production' ? 'https://digitaljanseva-api.onrender.com' : 'http://localhost:4000')).replace(/\/+$/, ''),
+  corsOrigins: Array.from(
+    new Set([
+      ...(process.env.CORS_ORIGINS || 'http://localhost:5173,http://127.0.0.1:5173')
+        .split(',')
+        .map((o) => o.trim().replace(/\/+$/, ''))
+        .filter(Boolean),
+      ...(nodeEnv === 'production' ? ['https://digitaljanseva-web.onrender.com'] : []),
+    ]),
+  ),
 
   mongodbUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/jansathi',
 
