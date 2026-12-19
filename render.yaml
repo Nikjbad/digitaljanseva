@@ -64,7 +64,7 @@ services:
     name: digitaljanseva-web
     runtime: static
     rootDir: apps/web
-    buildCommand: npm install && npm run build
+    buildCommand: npm install --no-package-lock --include=optional && npm run build
     staticPublishPath: dist
     routes:
       - type: rewrite
