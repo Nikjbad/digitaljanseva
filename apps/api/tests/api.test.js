@@ -63,3 +63,39 @@ test('API security headers, request ID, 404, and RBAC guards', async () => {
     server.close();
   }
 });
+
+test('Registration validation returns actionable field errors', async () => {
+  const app = createApp();
+  const server = app.listen(0);
+  try {
+    const invalidPassword = await request(server, '/api/v1/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Test Citizen',
+        email: 'test@example.com',
+        phone: '',
+        password: 'password1',
+        acceptPrivacyPolicy: true,
+      }),
+    });
+    assert.equal(invalidPassword.status, 400);
+    assert.equal(JSON.parse(invalidPassword.body).error.details[0].message, 'Password must contain an uppercase letter');
+
+    const invalidPhone = await request(server, '/api/v1/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Test Citizen',
+        email: 'test@example.com',
+        phone: '123',
+        password: 'Password1',
+        acceptPrivacyPolicy: true,
+      }),
+    });
+    assert.equal(invalidPhone.status, 400);
+    assert.equal(JSON.parse(invalidPhone.body).error.details[0].message, 'Enter a valid 10-digit Indian mobile number');
+  } finally {
+    server.close();
+  }
+});

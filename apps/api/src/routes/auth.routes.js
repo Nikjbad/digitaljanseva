@@ -13,11 +13,23 @@ import { notifyAdminAlert, notifyUserEvent } from '../services/notification.serv
 
 const router = Router();
 
+const indianPhoneSchema = z
+  .string()
+  .trim()
+  .refine((value) => !value || /^(?:\+91[-\s]?|0)?[6-9]\d{9}$/.test(value), {
+    message: 'Enter a valid 10-digit Indian mobile number',
+  });
+
 const registerSchema = z.object({
-  fullName: z.string().trim().min(2).max(120),
-  email: z.string().trim().email().toLowerCase(),
-  phone: z.string().trim().optional().or(z.literal('')),
-  password: z.string().min(8).regex(/[A-Z]/).regex(/[a-z]/).regex(/[0-9]/),
+  fullName: z.string().trim().min(2, 'Full name must contain at least 2 characters').max(120),
+  email: z.string().trim().email('Enter a valid email address').toLowerCase(),
+  phone: indianPhoneSchema.optional().or(z.literal('')),
+  password: z
+    .string()
+    .min(8, 'Password must contain at least 8 characters')
+    .regex(/[A-Z]/, 'Password must contain an uppercase letter')
+    .regex(/[a-z]/, 'Password must contain a lowercase letter')
+    .regex(/[0-9]/, 'Password must contain a number'),
   preferredLanguage: z.enum(['en', 'hi']).default('en'),
   acceptPrivacyPolicy: z.literal(true),
   registerAsOperator: z.boolean().optional().default(false),
@@ -27,8 +39,23 @@ const registerSchema = z.object({
 });
 
 const loginSchema = z.object({
-  email: z.string().trim().email().toLowerCase(),
+  email: z.string().trim().email('Enter a valid email address').toLowerCase(),
   password: z.string().min(1),
+});
+
+const forgotPasswordSchema = z.object({
+  email: z.string().trim().email('Enter a valid email address').toLowerCase(),
+});
+
+const resetPasswordSchema = z.object({
+  email: z.string().trim().email('Enter a valid email address').toLowerCase(),
+  code: z.string().trim().regex(/^\d{6}$/, 'Enter a valid 6-digit OTP code'),
+  newPassword: z
+    .string()
+    .min(8, 'Password must contain at least 8 characters')
+    .regex(/[A-Z]/, 'Password must contain an uppercase letter')
+    .regex(/[a-z]/, 'Password must contain a lowercase letter')
+    .regex(/[0-9]/, 'Password must contain a number'),
 });
 
 function signAccessToken(user) {
@@ -186,8 +213,8 @@ router.post('/logout', asyncHandler(async (req, res) => {
   sendSuccess(res, { loggedOut: true });
 }));
 
-router.post('/forgot-password', authRateLimiter, asyncHandler(async (req, res) => {
-  const email = String(req.body?.email || '').trim().toLowerCase();
+router.post('/forgot-password', authRateLimiter, validateBody(forgotPasswordSchema), asyncHandler(async (req, res) => {
+  const { email } = req.body;
   const user = await User.findOne({ email, deletedAt: null });
   if (user) {
     const otp = generateNumericOtp(6);
@@ -203,7 +230,7 @@ router.post('/forgot-password', authRateLimiter, asyncHandler(async (req, res) =
   sendSuccess(res, { requested: true }, { message: 'If an account exists, a 6-digit OTP has been sent.' });
 }));
 
-router.post('/reset-password', authRateLimiter, asyncHandler(async (req, res) => {
+router.post('/reset-password', authRateLimiter, validateBody(resetPasswordSchema), asyncHandler(async (req, res) => {
   const { email, code, newPassword } = req.body;
   const otpDoc = await OtpCode.findOne({
     target: String(email || '').toLowerCase(),
